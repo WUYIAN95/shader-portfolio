@@ -17,16 +17,61 @@
   var navigation = document.querySelector('.site-nav');
   var backTop = document.querySelector('.back-top');
   var progress = document.getElementById('scrollProgress');
+  var skyContext = document.getElementById('skyContext');
+  var ambient = document.querySelector('.ambient');
   var pendingFrame = 0;
+  var featuredCard = null;
+
+  function setFeatured(card, fromInteraction) {
+    if (!card || card.hidden || featuredCard === card) return;
+    featuredCard = card;
+    cards.forEach(function (item) { item.classList.toggle('is-featured', item === card); });
+    ambient.dataset.project = card.dataset.project;
+    skyContext.textContent = 'NOW EXPLORING / ' + card.querySelector('.card-title').textContent.toUpperCase();
+    document.getElementById('navCurrentLabel').textContent = card.querySelector('.card-title').textContent;
+    document.getElementById('navCurrentCount').textContent = '0' + (cards.indexOf(card) + 1) + ' / 04';
+    document.querySelectorAll('.chapter-link').forEach(function (link) {
+      if (link.dataset.project === card.dataset.project) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    document.dispatchEvent(new CustomEvent('portfolio:focus', { detail: { project: card.dataset.project, index: cards.indexOf(card), fromInteraction: !!fromInteraction } }));
+  }
+
+  var shapes = [
+    [[0,-1],[.28,-.4],[.87,-.5],[.5,0],[.87,.5],[.28,.4],[0,1],[-.28,.4],[-.87,.5],[-.5,0],[-.87,-.5],[-.28,-.4],[0,-1]],
+    [[0,-1],[-.8,0],[0,1],[.8,0],[0,-1],[0,1],[-.8,0],[.8,0]],
+    [[-.9,-.6],[-.05,-.6],[-.05,.3],[-.9,.3],[-.9,-.6],[.45,-.8],[.95,-.3],[.95,.45],[.45,.9],[-.05,.45],[-.05,-.3],[.45,-.8]],
+    [[-1,-.8],[-.25,-.35],[.15,.4],[.35,-.45],[.9,-.15],[.55,.55],[-.1,.8],[.15,.4],[-.55,.45],[-1,-.8]]
+  ];
+  function makeConstellation(index) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '-100 -100 200 200');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('project-constellation');
+    var line = document.createElementNS(ns, 'polyline');
+    line.setAttribute('points', shapes[index].map(function (p) { return (p[0]*68) + ',' + (p[1]*68); }).join(' '));
+    line.setAttribute('pathLength', '1');
+    svg.appendChild(line);
+    shapes[index].slice(0, 12).forEach(function (p) {
+      var star = document.createElementNS(ns, 'circle');
+      star.setAttribute('cx', p[0]*68); star.setAttribute('cy', p[1]*68); star.setAttribute('r', '1.8');
+      svg.appendChild(star);
+    });
+    return svg;
+  }
 
   document.querySelectorAll('.study').forEach(function (link, index) {
     var project = projects[index];
     var wrapper = document.createElement('article');
     wrapper.className = 'study-item';
     wrapper.dataset.category = project.category;
+    wrapper.dataset.project = ['bloom', 'tunnel', 'sdf', 'rtiow'][index];
+    wrapper.id = 'study-' + wrapper.dataset.project;
     wrapper.setAttribute('aria-label', project.title);
     link.before(wrapper);
     wrapper.appendChild(link);
+    link.appendChild(makeConstellation(index));
     var summary = document.createElement('p');
     summary.className = 'project-summary';
     summary.textContent = project.description;
@@ -49,6 +94,8 @@
       button.addEventListener('click', function () { openPreview(project, button); });
     }
     cards.push(wrapper);
+    wrapper.addEventListener('pointerenter', function () { setFeatured(wrapper, true); });
+    wrapper.addEventListener('focusin', function () { setFeatured(wrapper, true); });
     wrapper.addEventListener('pointermove', function (event) {
       if (!finePointer.matches || reducedMotion.matches) return;
       var rect = wrapper.getBoundingClientRect();
@@ -58,6 +105,7 @@
     wrapper.addEventListener('pointerleave', function () {
       wrapper.style.setProperty('--image-x', '0px');
       wrapper.style.setProperty('--image-y', '0px');
+      queueScroll();
     });
   });
   pageRoot.classList.add('enhanced');
@@ -75,9 +123,25 @@
     progress.style.transform = 'scaleX(' + (maximum > 0 ? clamp(scroll / maximum, 0, 1) : 0) + ')';
     navigation.classList.toggle('is-scrolled', scroll > 20);
     backTop.hidden = scroll < window.innerHeight * 0.7;
+    var heroProgress = clamp(-heroRect.top / Math.max(heroRect.height, 1), 0, 1);
+    if (scroll < hero.offsetHeight * 0.72) {
+      if (featuredCard) {
+        featuredCard.classList.remove('is-featured');
+        featuredCard = null;
+        ambient.dataset.project = '';
+        skyContext.textContent = 'FOUR STUDIES · ONE COLLECTION';
+        document.getElementById('navCurrentLabel').textContent = 'SELECTED WORK';
+        document.getElementById('navCurrentCount').textContent = '04';
+        document.querySelectorAll('.chapter-link').forEach(function (link) { link.removeAttribute('aria-current'); });
+        document.dispatchEvent(new CustomEvent('portfolio:focus', { detail: { project: 'intro', index: -1 } }));
+      }
+    } else if (visible.length) {
+      var selected = visible[0];
+      visible.forEach(function (card, index) { if (positions[index].top <= window.innerHeight * 0.56) selected = card; });
+      setFeatured(selected, false);
+    }
     if (reducedMotion.matches) return;
     pageRoot.style.setProperty('--scroll-shift', Math.min(scroll, 4000).toFixed(0) + 'px');
-    var heroProgress = clamp(-heroRect.top / Math.max(heroRect.height, 1), 0, 1);
     hero.style.setProperty('--hero-shift', (heroProgress * 100).toFixed(1) + 'px');
     hero.style.setProperty('--hero-opacity', (1 - heroProgress * 0.8).toFixed(3));
     visible.forEach(function (card, index) {
@@ -92,6 +156,14 @@
   function queueScroll() { if (!pendingFrame) pendingFrame = requestAnimationFrame(renderScroll); }
   function updateOrder() {
     cards.filter(function (card) { return !card.hidden; }).forEach(function (card, index) { card.style.setProperty('--order', index); });
+    if (featuredCard && featuredCard.hidden) {
+      featuredCard.classList.remove('is-featured');
+      featuredCard = null;
+      setFeatured(cards.find(function (card) { return !card.hidden; }), false);
+    }
+    document.querySelectorAll('.chapter-link').forEach(function (link) {
+      link.hidden = cards.find(function (card) { return card.dataset.project === link.dataset.project; }).hidden;
+    });
     queueScroll();
   }
   window.addEventListener('scroll', queueScroll, { passive: true });
@@ -119,6 +191,18 @@
     pageRoot.style.removeProperty('--pointer-y');
     queueScroll();
   });
+  var chapters = document.createElement('nav');
+  chapters.className = 'chapter-nav';
+  chapters.setAttribute('aria-label', 'Jump to a study');
+  cards.forEach(function (card, index) {
+    var link = document.createElement('a');
+    link.className = 'chapter-link'; link.dataset.project = card.dataset.project;
+    link.href = '#' + card.id;
+    var number = document.createElement('span'); number.textContent = '0' + (index + 1);
+    var name = document.createElement('span'); name.textContent = projects[index].title;
+    link.append(number, name); chapters.appendChild(link);
+  });
+  document.querySelector('.work-toolbar').after(chapters);
   updateOrder();
 
   function openPreview(project, button) {

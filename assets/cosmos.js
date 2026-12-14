@@ -12,6 +12,8 @@
   var mobile = matchMedia('(max-width: 560px)');
   var width = 1, height = 1, ratio = 1, texture, stars = [], meteors = [];
   var frame = 0, last = 0, time = 0, nextMeteor = 2.2;
+  var focus = { project: 'intro', index: -1 };
+  var sky = { x: .76, y: .31, hue: 0 };
   var pointer = { x: 0, y: 0 }, target = { x: 0, y: 0 };
   var seed = 95;
   function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -70,10 +72,20 @@
     // A cached star cloud keeps the galaxy detailed without re-building it each frame.
     var galaxyWidth = Math.min(1500, Math.max(width * 1.05, 780));
     var galaxyHeight = galaxyWidth * .7;
-    var centerX = width * (mobile.matches ? .74 : .76) + pointer.x * 20;
-    var centerY = height * .31 + pointer.y * 16 - scroll * .025;
+    var destination = meteorDestination();
+    var desiredX = destination ? Math.min(.98, destination.x + .2) : .76;
+    var desiredY = destination ? Math.max(.2, destination.y - .12) : .31;
+    var blend = motion.matches ? 1 : .065;
+    sky.x += (desiredX - sky.x) * blend;
+    sky.y += (desiredY - sky.y) * blend;
+    sky.hue += (focusHue() - sky.hue) * blend;
+    var centerX = width * sky.x + pointer.x * 20;
+    var centerY = height * sky.y + pointer.y * 16 - scroll * .012;
     context.globalAlpha = mobile.matches ? .8 : 1;
+    context.save();
+    context.filter = 'hue-rotate(' + sky.hue + 'deg) saturate(1.3)';
     context.drawImage(texture, centerX - galaxyWidth / 2, centerY - galaxyHeight / 2, galaxyWidth, galaxyHeight);
+    context.restore();
     context.globalAlpha = 1;
     for (var i = 0; i < stars.length; i++) {
       var star = stars[i];
@@ -91,10 +103,13 @@
     meteors.forEach(function (meteor) {
       var life = (time - meteor.start) / meteor.duration;
       if (life < 0 || life > 1) return;
-      var mx = meteor.x * width + life * width * .4, my = meteor.y * height + life * height * .34;
-      var length = Math.min(width * .18, 200), dx = length * .83, dy = length * .56;
+      var mx = meteor.target ? meteor.x * width + (meteor.target.x * width - meteor.x * width) * life : meteor.x * width + life * width * .4;
+      var my = meteor.target ? meteor.y * height + (meteor.target.y * height - meteor.y * height) * life : meteor.y * height + life * height * .34;
+      var length = Math.min(width * .18, 200);
+      var angle = meteor.target ? Math.atan2((meteor.target.y - meteor.y) * height, (meteor.target.x - meteor.x) * width) : Math.atan2(height * .34, width * .4);
+      var dx = length * Math.cos(angle), dy = length * Math.sin(angle);
       var trail = context.createLinearGradient(mx - dx, my - dy, mx, my);
-      trail.addColorStop(0, 'rgba(118,140,255,0)'); trail.addColorStop(.8, 'rgba(177,202,255,.4)'); trail.addColorStop(1, 'rgba(244,244,255,.95)');
+      trail.addColorStop(0, 'rgba(118,140,255,0)'); trail.addColorStop(.8, 'rgba(' + themeRgb(focus.project) + ',.5)'); trail.addColorStop(1, 'rgba(244,244,255,.95)');
       context.globalAlpha = Math.sin(life * Math.PI);
       context.strokeStyle = trail; context.lineWidth = 1.4;
       context.beginPath(); context.moveTo(mx - dx, my - dy); context.lineTo(mx, my); context.stroke();
@@ -109,7 +124,8 @@
       time += Math.min((now - last) / 1000, .05); last = now;
       pointer.x += (target.x - pointer.x) * .07; pointer.y += (target.y - pointer.y) * .07;
       if (time > nextMeteor) {
-        meteors.push({ x: .1 + random() * .62, y: -.08 + random() * .4, start: time, duration: 1.3 });
+        var meteorTarget = meteorDestination();
+        meteors.push({ x: .1 + random() * .62, y: -.08 + random() * .4, start: time, duration: 1.3, target: meteorTarget });
         nextMeteor = time + 5 + random() * 7;
       }
       meteors = meteors.filter(function (meteor) { return time - meteor.start < meteor.duration; });
@@ -124,6 +140,24 @@
     if (!paused) frame = requestAnimationFrame(animate);
     else { meteors = []; pointer.x = pointer.y = 0; draw(); }
   }
+  function focusHue() { return { bloom: 32, tunnel: 178, sdf: 62, rtiow: 112 }[focus.project] || 0; }
+  function themeRgb(project) { return { bloom: '240,93,187', tunnel: '115,200,250', sdf: '197,219,118', rtiow: '244,165,101' }[project] || '168,185,255'; }
+  function meteorDestination() {
+    if (focus.index < 0) return null;
+    var card = document.querySelectorAll('.study-item')[focus.index];
+    if (!card || card.hidden) return null;
+    var rect = card.querySelector('.project-constellation').getBoundingClientRect();
+    return {
+      x: Math.max(54, Math.min(width - 54, rect.left + rect.width / 2)) / width,
+      y: Math.max(120, Math.min(height - 110, rect.top + rect.height / 2)) / height
+    };
+  }
+  document.addEventListener('portfolio:focus', function (event) {
+    focus = event.detail;
+    meteors = [];
+    nextMeteor = Math.min(nextMeteor, time + .9);
+    sync();
+  });
   document.addEventListener('pointermove', function (event) {
     if (motion.matches || event.pointerType === 'touch') return;
     target.x = event.clientX / width - .5; target.y = event.clientY / height - .5;
