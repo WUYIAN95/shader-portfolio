@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07070b">
   <meta name="description" content="Graphics studies by WUYIAN95: real-time WebGL shaders and a C++ ray tracer inspired by Ray Tracing in One Weekend.">
-  <title>Shader Portfolio — WUYIAN95</title>
+  <title>WUYIAN95 — Graphics Studies</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
@@ -50,31 +50,18 @@
     @media (max-width: 620px) { .studies { grid-template-columns: 1fr; } .status { display: none; } h1 { letter-spacing: -.065em; } footer { display: block; } footer span { display: block; margin-top: 5px; } }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
   </style>
-  <link rel="stylesheet" href="assets/lab.css">
-  <noscript><style>.lab, .work-toolbar { display: none; } .hero { grid-template-columns: 1fr; } .hero-copy { max-width: 720px; }</style></noscript>
+  <link rel="stylesheet" href="assets/portfolio.css">
+  <noscript><style>.filters { display: none; }</style></noscript>
 </head>
 <body>
-  <div class="noise" aria-hidden="true"></div><div class="render-field" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true"><div class="ambient-glow glow-one"></div><div class="ambient-glow glow-two"></div><div class="ambient-grid"></div></div><div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
   <main>
-    <nav aria-label="Site identity"><a class="mark" href="./"><i></i> WUYIAN95 / STUDIES</a><div class="nav-links"><a href="#playground">PLAYGROUND</a><a href="#studies">WORK</a><a href="https://github.com/WUYIAN95/shader-portfolio" target="_blank" rel="noopener">GITHUB ↗</a></div></nav>
-    <header class="hero">
-      <div class="hero-copy"><p class="eyebrow">AN INTERACTIVE GRAPHICS NOTEBOOK</p><h1>Motion,<span>color &amp; light.</span></h1><p class="intro">A little space to move the camera, shape a surface, and see what light does. Make yourself at home.</p><a class="explore-link" href="#studies">EXPLORE THE STUDIES <span>↓</span></a><p class="hero-note">C++ / GLSL / CURIOSITY</p></div>
-      <section class="lab" id="playground" aria-label="Interactive ray marching playground">
-        <div class="lab-stage" id="labStage">
-          <canvas id="labCanvas" tabindex="0" aria-label="Interactive 3D sculpture. Drag to orbit, use the wheel to zoom, or use arrow keys and plus or minus." aria-describedby="cameraHint"></canvas>
-          <div class="stage-top"><span><i class="live-dot"></i><span id="renderStatus" role="status">INITIALIZING</span></span><span id="frameRate">SDF / GLSL</span></div>
-          <div class="stage-bottom"><div><span class="stage-kicker">DISTANCE / IN MOTION</span><p id="cameraHint">DRAG TO ORBIT · SCROLL TO ZOOM</p></div><div class="stage-actions"><button id="pauseLab" aria-label="Pause animation" aria-pressed="false" title="Pause animation">Ⅱ</button><button id="resetLab" aria-label="Reset playground" title="Reset playground">↺</button><button id="captureLab" aria-label="Save render as PNG" title="Save render as PNG">↓</button><button id="fullscreenLab" aria-label="Toggle fullscreen" title="Fullscreen" hidden>⛶</button></div></div>
-          <p id="labFallback" class="lab-fallback" hidden>The interactive preview is unavailable. You can still explore all four projects below.</p>
-        </div>
-        <div class="lab-controls" id="labControls">
-          <div class="mode-row"><span class="control-title">VIEW</span><div class="view-modes" role="group" aria-label="Render visualization"><button data-view="0" aria-pressed="true">SURFACE</button><button data-view="1" aria-pressed="false">NORMALS</button><button data-view="2" aria-pressed="false">RAY STEPS</button></div></div>
-          <div class="sliders"><label>SHAPE <output id="shapeValue" for="shapeControl">0.45</output><input id="shapeControl" type="range" min="0" max="1" step="0.01" value="0.45"></label><label>ROUGHNESS <output id="roughnessValue" for="roughnessControl">0.28</output><input id="roughnessControl" type="range" min="0.05" max="1" step="0.01" value="0.28"></label><label>LIGHT <output id="lightValue" for="lightControl">35°</output><input id="lightControl" type="range" min="-180" max="180" step="1" value="35"></label></div>
-          <p class="view-note" id="viewNote">A smooth union of a torus and a rounded box. Change its shape; follow the reflections.</p>
-        </div>
-      </section>
+    <nav class="site-nav" aria-label="Site navigation"><a class="mark" href="#top"><i></i> WUYIAN95 / STUDIES</a><div class="nav-links"><a href="#studies">SELECTED WORK <span>04</span></a><a href="https://github.com/WUYIAN95/shader-portfolio" target="_blank" rel="noopener">GITHUB ↗</a></div></nav>
+    <header class="hero" id="top">
+      <div class="hero-copy"><p class="eyebrow">WUYIAN95 / A PERSONAL GRAPHICS COLLECTION</p><h1>Motion,<span>color &amp; light.</span></h1><p class="intro">Four studies in real-time shaders and C++ ray tracing.<br>Small worlds. A closer look at how they are made.</p><a class="explore-link" href="#studies">SCROLL TO EXPLORE <span>↓</span></a></div>
+      <div class="hero-caption"><span>GLSL / WEBGL / C++</span><span>FOUR STUDIES · ONE COLLECTION</span></div>
     </header>
-    <div class="work-toolbar"><div class="filters" role="group" aria-label="Filter projects"><button data-filter="all" aria-pressed="true">ALL STUDIES <span>04</span></button><button data-filter="shader" aria-pressed="false">REAL-TIME <span>03</span></button><button data-filter="cpp" aria-pressed="false">C++ <span>01</span></button></div><span class="work-hint">QUICK LOOK TO TRY A STUDY HERE ↘</span></div>
-    <div class="section-top"><p>SELECT A STUDY</p><small>04 / 04</small></div>
+    <div class="work-toolbar"><div><p class="section-label">THE COLLECTION</p><h2>Selected studies.</h2></div><div class="filters" role="group" aria-label="Filter projects"><button data-filter="all" aria-pressed="true">ALL <span>04</span></button><button data-filter="shader" aria-pressed="false">REAL-TIME <span>03</span></button><button data-filter="cpp" aria-pressed="false">C++ <span>01</span></button></div></div>
     <section class="studies" id="studies" aria-label="Graphics studies">
       <a class="study bloom" href="fractal-bloom/" aria-label="Open Fractal Bloom"><img class="preview" src="assets/fractal-bloom.png" alt=""><span class="card-number">01 / FRACTAL</span><div class="card-bottom"><div><h2 class="card-title">Fractal Bloom</h2><p class="card-type">COLOR PALETTE · RECURSIVE FORMS</p></div><span class="arrow" aria-hidden="true">↗</span></div></a>
       <a class="study tunnel" href="octahedron-tunnel/" aria-label="Open Octahedron Tunnel"><img class="preview" src="assets/octahedron-tunnel.png" alt=""><span class="card-number">02 / RAY MARCH</span><div class="card-bottom"><div><h2 class="card-title">Octahedron Tunnel</h2><p class="card-type">SDF · INTERACTIVE CAMERA</p></div><span class="arrow" aria-hidden="true">↗</span></div></a>
@@ -84,7 +71,8 @@
     <p class="collection-status" id="collectionStatus" role="status" aria-live="polite">Showing all 4 studies.</p>
     <footer><span>MADE WITH GLSL + WEBGL + C++</span><span>© 2026 WUYIAN95</span></footer>
   </main>
+  <a class="back-top" href="#top" aria-label="Back to top" hidden>↑</a>
   <dialog class="project-dialog" id="projectDialog" aria-labelledby="previewTitle"><div class="dialog-top"><div><p class="dialog-kicker" id="previewType"></p><h2 id="previewTitle"></h2></div><button id="closePreview" aria-label="Close project preview">✕</button></div><div class="preview-stage" id="previewStage"></div><div class="dialog-bottom"><p id="previewDescription"></p><a id="openProject" href="./">OPEN FULL PROJECT ↗</a></div></dialog>
-  <script src="assets/lab.js" defer></script>
+  <script src="assets/portfolio.js" defer></script>
 </body>
 </html>
