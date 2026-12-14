@@ -4,7 +4,8 @@
     { title: 'Fractal Bloom', category: 'shader', type: '01 / LIVE FRAGMENT SHADER', description: 'Recursive forms and a shifting color palette. A small study in color, iteration and motion.', href: 'fractal-bloom/' },
     { title: 'Octahedron Tunnel', category: 'shader', type: '02 / LIVE RAY MARCHING', description: 'A repeating world of octahedra. Move or drag inside the project to steer its camera.', href: 'octahedron-tunnel/' },
     { title: 'SDF Primitives', category: 'shader', type: '03 / INTERACTIVE SHADER EDITOR', description: 'A sphere, a box, and the distance between. Explore the shapes and edit their GLSL directly.', href: 'sdf-primitives/' },
-    { title: 'RTIOW', category: 'cpp', type: '04 / C++ OFFLINE PATH TRACING', description: 'Light through diffuse surfaces, metal and glass. A C++ ray tracer, with every source file to explore.', href: 'rtiow/', image: 'assets/rtiow.png' }
+    { title: 'RTIOW', category: 'cpp', type: '04 / C++ OFFLINE PATH TRACING', description: 'Light through diffuse surfaces, metal and glass. A C++ ray tracer, with every source file to explore.', href: 'rtiow/', image: 'assets/rtiow.png', imageAlt: 'Original RTIOW path traced sphere scene' },
+    { title: 'GAMES101', category: 'cpp', type: '05 / C++ GRAPHICS COURSEWORK', description: 'Assignments 00–08: software rasterization, shading, BVH, path tracing with MIS and a mass–spring rope. Browse the rendered outputs and download the source.', href: 'games101/', image: 'assets/games101-coursework.png', imageAlt: 'GAMES101 assignment renders, from rasterization to Cornell Box path tracing' }
   ];
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -29,7 +30,7 @@
     ambient.dataset.project = card.dataset.project;
     skyContext.textContent = 'NOW EXPLORING / ' + card.querySelector('.card-title').textContent.toUpperCase();
     document.getElementById('navCurrentLabel').textContent = card.querySelector('.card-title').textContent;
-    document.getElementById('navCurrentCount').textContent = '0' + (cards.indexOf(card) + 1) + ' / 04';
+    document.getElementById('navCurrentCount').textContent = String(cards.indexOf(card) + 1).padStart(2, '0') + ' / ' + String(projects.length).padStart(2, '0');
     document.querySelectorAll('.chapter-link').forEach(function (link) {
       if (link.dataset.project === card.dataset.project) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -41,7 +42,8 @@
     [[0,-1],[.28,-.4],[.87,-.5],[.5,0],[.87,.5],[.28,.4],[0,1],[-.28,.4],[-.87,.5],[-.5,0],[-.87,-.5],[-.28,-.4],[0,-1]],
     [[0,-1],[-.8,0],[0,1],[.8,0],[0,-1],[0,1],[-.8,0],[.8,0]],
     [[-.9,-.6],[-.05,-.6],[-.05,.3],[-.9,.3],[-.9,-.6],[.45,-.8],[.95,-.3],[.95,.45],[.45,.9],[-.05,.45],[-.05,-.3],[.45,-.8]],
-    [[-1,-.8],[-.25,-.35],[.15,.4],[.35,-.45],[.9,-.15],[.55,.55],[-.1,.8],[.15,.4],[-.55,.45],[-1,-.8]]
+    [[-1,-.8],[-.25,-.35],[.15,.4],[.35,-.45],[.9,-.15],[.55,.55],[-.1,.8],[.15,.4],[-.55,.45],[-1,-.8]],
+    [[-.8,-.7],[.2,-.7],[.8,-.2],[.8,.8],[-.2,.8],[-.8,.3],[-.8,-.7],[-.2,-.2],[.8,-.2],[-.2,-.2],[-.2,.8],[-.2,-.2],[.2,-.7]]
   ];
   function makeConstellation(index) {
     var ns = 'http://www.w3.org/2000/svg';
@@ -66,7 +68,7 @@
     var wrapper = document.createElement('article');
     wrapper.className = 'study-item';
     wrapper.dataset.category = project.category;
-    wrapper.dataset.project = ['bloom', 'tunnel', 'sdf', 'rtiow'][index];
+    wrapper.dataset.project = ['bloom', 'tunnel', 'sdf', 'rtiow', 'games101'][index];
     wrapper.id = 'study-' + wrapper.dataset.project;
     wrapper.setAttribute('aria-label', project.title);
     link.before(wrapper);
@@ -129,9 +131,9 @@
         featuredCard.classList.remove('is-featured');
         featuredCard = null;
         ambient.dataset.project = '';
-        skyContext.textContent = 'FOUR STUDIES · ONE COLLECTION';
+        skyContext.textContent = 'FIVE STUDIES · ONE COLLECTION';
         document.getElementById('navCurrentLabel').textContent = 'SELECTED WORK';
-        document.getElementById('navCurrentCount').textContent = '04';
+        document.getElementById('navCurrentCount').textContent = String(projects.length).padStart(2, '0');
         document.querySelectorAll('.chapter-link').forEach(function (link) { link.removeAttribute('aria-current'); });
         document.dispatchEvent(new CustomEvent('portfolio:focus', { detail: { project: 'intro', index: -1 } }));
       }
@@ -182,7 +184,7 @@
         card.hidden = filter !== 'all' && filter !== card.dataset.category;
         if (!card.hidden) count++;
       });
-      document.getElementById('collectionStatus').textContent = filter === 'all' ? 'Showing all 4 studies.' : 'Showing ' + count + (filter === 'shader' ? ' real-time studies.' : ' C++ study.');
+      document.getElementById('collectionStatus').textContent = filter === 'all' ? 'Showing all ' + count + ' studies.' : 'Showing ' + count + (filter === 'shader' ? ' real-time studies.' : ' C++ studies.');
       updateOrder();
     });
   });
@@ -215,7 +217,7 @@
     if (project.image) {
       media = document.createElement('img');
       media.src = project.image;
-      media.alt = 'Original RTIOW path traced sphere scene';
+      media.alt = project.imageAlt;
     } else {
       media = document.createElement('iframe');
       media.src = project.href;

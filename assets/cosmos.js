@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  // Decoration only: the portfolio still contains exactly the original four projects.
+  // Decoration only: project content remains available without this background.
   var canvas = document.getElementById('cosmos');
   var context;
   try { context = canvas.getContext('2d', { alpha: true }); }
@@ -140,8 +140,8 @@
     if (!paused) frame = requestAnimationFrame(animate);
     else { meteors = []; pointer.x = pointer.y = 0; draw(); }
   }
-  function focusHue() { return { bloom: 32, tunnel: 178, sdf: 62, rtiow: 112 }[focus.project] || 0; }
-  function themeRgb(project) { return { bloom: '240,93,187', tunnel: '115,200,250', sdf: '197,219,118', rtiow: '244,165,101' }[project] || '168,185,255'; }
+  function focusHue() { return { bloom: 32, tunnel: 178, sdf: 62, rtiow: 112, games101: 155 }[focus.project] || 0; }
+  function themeRgb(project) { return { bloom: '240,93,187', tunnel: '115,200,250', sdf: '197,219,118', rtiow: '244,165,101', games101: '121,218,201' }[project] || '168,185,255'; }
   function meteorDestination() {
     if (focus.index < 0) return null;
     var card = document.querySelectorAll('.study-item')[focus.index];
