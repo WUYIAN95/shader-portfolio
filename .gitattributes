@@ -1,0 +1,3 @@
+# Preserve the original CLion project files exactly, including line endings.
+rtiow/source/** -text whitespace=cr-at-eol
+rtiow/source/*.ppm binary

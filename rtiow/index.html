@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07070b">
+  <meta name="description" content="RTIOW by WUYIAN95: a C++ CPU path tracer following Ray Tracing in One Weekend, with diffuse, metal and glass materials, antialiasing and depth of field.">
+  <title>RTIOW — WUYIAN95</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #07070b; color: #f5f3f7; }
+    body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 10% 0%, rgb(228 56 128 / .13), transparent 50%), radial-gradient(ellipse at 100% 65%, rgb(56 104 255 / .1), transparent 55%); }
+    a { color: inherit; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid #ffca8d; outline-offset: 5px; }
+    main { width: min(1120px, calc(100% - 44px)); margin: 0 auto; padding: 36px 0 32px; }
+    nav, .eyebrow, .actions, dt, .number, footer { font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #c5c1c8; letter-spacing: .08em; }
+    nav a { text-decoration: none; }
+    nav span { color: #93909a; }
+    header { padding: 68px 0 32px; }
+    .eyebrow { color: #bab4bf; letter-spacing: .12em; margin: 0 0 16px; }
+    h1 { margin: 0; font-size: clamp(54px, 10vw, 112px); line-height: .95; font-weight: 440; letter-spacing: -.065em; }
+    .intro { max-width: 640px; margin: 24px 0; font-size: 16px; line-height: 1.8; color: #aaa5ae; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .actions a { display: inline-block; border: 1px solid rgb(255 255 255 / .2); border-radius: 999px; padding: 12px 17px; text-decoration: none; background: rgb(255 255 255 / .04); }
+    .actions a:hover { border-color: #ffca8d; }
+    figure { margin: 0; }
+    .render { display: block; width: 100%; height: auto; border: 1px solid rgb(255 255 255 / .14); border-radius: 20px; }
+    figcaption { margin: 12px 0 0; color: #93909a; font-size: 12px; line-height: 1.7; }
+    .specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 32px 0 0; padding: 24px 0; border-top: 1px solid rgb(255 255 255 / .14); border-bottom: 1px solid rgb(255 255 255 / .14); }
+    dt { color: #93909a; margin-bottom: 8px; }
+    dd { margin: 0; font-size: 18px; }
+    .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 44px 0; }
+    .number { color: #eaa6bb; }
+    h2 { font-size: 21px; font-weight: 500; margin: 12px 0; }
+    .features p, .about p { color: #aaa5ae; font-size: 14px; line-height: 1.8; margin: 0; }
+    .about { padding: 24px; border: 1px solid rgb(255 255 255 / .14); border-radius: 20px; background: rgb(255 255 255 / .025); }
+    .about h2 { margin-top: 0; }
+    .about p + p { margin-top: 12px; }
+    .project { margin: 44px 0; }
+    .project > p { color: #aaa5ae; font-size: 14px; line-height: 1.8; }
+    .explorer { display: grid; grid-template-columns: 240px minmax(0, 1fr); border: 1px solid rgb(255 255 255 / .14); border-radius: 20px; overflow: hidden; background: #0d0d14; }
+    .file-tree { display: block; padding: 12px; border-right: 1px solid rgb(255 255 255 / .14); max-height: 640px; overflow: auto; letter-spacing: 0; }
+    .file-tree a { display: block; padding: 8px 10px; border-radius: 6px; color: #aaa5ae; font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; text-decoration: none; overflow-wrap: anywhere; }
+    .file-tree a:hover { background: rgb(255 255 255 / .05); color: #fff; }
+    .file-tree a[aria-current="true"] { background: rgb(228 56 128 / .14); color: #f5c6d5; }
+    .file-panel { min-width: 0; }
+    .file-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px; border-bottom: 1px solid rgb(255 255 255 / .14); font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .file-bar span { overflow-wrap: anywhere; }
+    .file-bar a { color: #eaa6bb; }
+    .file-meta { color: #93909a; font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; padding: 12px 16px 0; margin: 0; }
+    .code-view { margin: 0; padding: 16px; min-height: 380px; max-height: 580px; overflow: auto; tab-size: 4; line-height: 1.8; font-size: 12px; }
+    .code-view code { font-size: inherit; }
+    .image-view { padding: 16px; }
+    .image-view img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
+    [hidden] { display: none !important; }
+    code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; color: #d5d0d7; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 32px; color: #77717c; }
+    @media (max-width: 700px) { header { padding-top: 48px; } .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .features { grid-template-columns: 1fr; gap: 24px; } nav span { font-size: 9px; } .explorer { grid-template-columns: 1fr; } .file-tree { max-height: 200px; border-right: 0; border-bottom: 1px solid rgb(255 255 255 / .14); } .code-view { min-height: 280px; max-height: 480px; } }
+    @media (max-width: 400px) { main { width: calc(100% - 28px); } nav { letter-spacing: 0; } .actions a { padding: 10px 13px; } dd { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav aria-label="Project navigation"><a href="../">← WUYIAN95 / STUDIES</a><span>04 / CPU RAY TRACING</span></nav>
+    <header>
+      <p class="eyebrow">C++ · CLION · RAY TRACING IN ONE WEEKEND</p>
+      <h1>RTIOW</h1>
+      <p class="intro">A small world of spheres, built one ray at a time. A C++ learning project exploring how light scatters through diffuse surfaces, polished metal and glass.</p>
+      <div class="actions"><a href="../assets/rtiow.png" target="_blank" rel="noopener">VIEW FULL RENDER ↗</a><a href="rtiow-source.zip" download>DOWNLOAD PROJECT ↓</a><a href="#project">EXPLORE PROJECT FILES ↓</a></div>
+    </header>
+    <figure>
+      <img class="render" src="../assets/rtiow.png" alt="A field of colorful spheres around large reflective and glass spheres, with soft shadows and a blurred foreground" width="1200" height="675" fetchpriority="high">
+      <figcaption>Original render from the CLion project. Rendered offline on the CPU and presented here as an image.</figcaption>
+    </figure>
+    <dl class="specs" aria-label="Render settings in the C++ scene source">
+      <div><dt>IMAGE SIZE</dt><dd>1200 × 675</dd></div>
+      <div><dt>SAMPLES / PIXEL</dt><dd>500</dd></div>
+      <div><dt>MAX DEPTH SETTING</dt><dd>50</dd></div>
+      <div><dt>DEFOCUS ANGLE</dt><dd>0.6°</dd></div>
+    </dl>
+    <section class="features" aria-label="Implemented rendering features">
+      <article><span class="number">01 / MATERIALS</span><h2>Diffuse, metal &amp; glass</h2><p>Lambertian scattering, reflections with adjustable metal fuzz, and dielectric refraction with total internal reflection and Schlick reflectance.</p></article>
+      <article><span class="number">02 / SAMPLING</span><h2>Many paths, one pixel</h2><p>Random samples within each pixel smooth jagged edges. Recursive ray scattering estimates indirect light, with gamma correction applied before PPM output.</p></article>
+      <article><span class="number">03 / CAMERA</span><h2>A photographic lens</h2><p>A configurable perspective camera uses a sampled defocus disk and focus distance to create depth of field across the sphere scene.</p></article>
+    </section>
+    <section class="project" id="project" aria-labelledby="projectTitle">
+      <p class="eyebrow">INSIDE THE PROJECT</p>
+      <h2 id="projectTitle">Explore every file</h2>
+      <p>Browse the C++ renderer, scene files, original CLion configuration, Python tools and rendered images. Select a file to read it here, or download the whole project above.</p>
+      <div class="explorer">
+        <nav class="file-tree" id="fileTree" aria-label="Project files"></nav>
+        <div class="file-panel" aria-busy="true" id="filePanel">
+          <div class="file-bar"><span id="fileName">Loading project files…</span><a id="rawFile" hidden target="_blank" rel="noopener">OPEN FILE ↗</a></div>
+          <p class="file-meta" id="fileMeta" role="status" aria-live="polite"></p>
+          <pre class="code-view" id="codeView" tabindex="0" aria-label="File contents"><code id="fileCode"></code></pre>
+          <div class="image-view" id="imageView" hidden><img id="fileImage" alt="Selected project render"></div>
+        </div>
+      </div>
+      <noscript><p>Enable JavaScript to use the file explorer, <a href="rtiow-source.zip">download the project</a>, or <a href="https://github.com/WUYIAN95/shader-portfolio/tree/main/rtiow">browse all files on GitHub</a>.</p></noscript>
+    </section>
+    <section class="about" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">About this study</h2>
+      <p>Implemented in C++ while following <a href="https://raytracing.github.io/books/RayTracingInOneWeekend.html" target="_blank" rel="noopener">Ray Tracing in One Weekend</a> by Peter Shirley, Trevor David Black and Steve Hollasch. The scene combines randomly placed spheres with three larger material studies.</p>
+      <p>The download includes the original project sources, helper scripts and rendered images, plus a self-contained CMake configuration and build instructions. Generated executables, build caches and temporary logs are omitted. Original files are kept in <code>source/</code>; open the downloaded project root in CLion to build. The values above are the settings recorded in the main scene source.</p>
+    </section>
+    <footer><span>C++ / OFFLINE PATH TRACING</span><a href="../">BACK TO PORTFOLIO ↑</a></footer>
+  </main>
+  <script src="explorer.js" defer></script>
+</body>
+</html>

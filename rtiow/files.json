@@ -1,0 +1,110 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2390,
+      "type": "text"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 343,
+      "type": "text"
+    },
+    {
+      "path": "source/camera.h",
+      "bytes": 3733,
+      "type": "text"
+    },
+    {
+      "path": "source/clion-cmd.cmd",
+      "bytes": 291,
+      "type": "text"
+    },
+    {
+      "path": "source/CMakeLists.txt",
+      "bytes": 335,
+      "type": "text"
+    },
+    {
+      "path": "source/color.h",
+      "bytes": 811,
+      "type": "text"
+    },
+    {
+      "path": "source/debug_preview.png",
+      "bytes": 62664,
+      "type": "image"
+    },
+    {
+      "path": "source/hittable_list.h",
+      "bytes": 1003,
+      "type": "text"
+    },
+    {
+      "path": "source/hittable.h",
+      "bytes": 645,
+      "type": "text"
+    },
+    {
+      "path": "source/image_preview.png",
+      "bytes": 834197,
+      "type": "image"
+    },
+    {
+      "path": "source/image.ppm",
+      "bytes": 9914207,
+      "type": "image",
+      "preview": "source/image_preview.png"
+    },
+    {
+      "path": "source/interval.h",
+      "bytes": 815,
+      "type": "text"
+    },
+    {
+      "path": "source/material.h",
+      "bytes": 2559,
+      "type": "text"
+    },
+    {
+      "path": "source/PPM_demo.cpp",
+      "bytes": 2344,
+      "type": "text"
+    },
+    {
+      "path": "source/PPM.cpp",
+      "bytes": 2407,
+      "type": "text"
+    },
+    {
+      "path": "source/ppm2png.py",
+      "bytes": 745,
+      "type": "text"
+    },
+    {
+      "path": "source/ray.h",
+      "bytes": 484,
+      "type": "text"
+    },
+    {
+      "path": "source/render_monitor.py",
+      "bytes": 11471,
+      "type": "text"
+    },
+    {
+      "path": "source/rt.h",
+      "bytes": 833,
+      "type": "text"
+    },
+    {
+      "path": "source/sphere.h",
+      "bytes": 1192,
+      "type": "text"
+    },
+    {
+      "path": "source/vec3.h",
+      "bytes": 3494,
+      "type": "text"
+    }
+  ]
+}
