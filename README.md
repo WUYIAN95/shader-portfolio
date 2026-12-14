@@ -9,7 +9,9 @@
 - [SDF Primitives](https://wuyian95.github.io/shader-portfolio/sdf-primitives/)
 - [RTIOW](https://wuyian95.github.io/shader-portfolio/rtiow/) — C++ ray tracer, original render, project file explorer and complete source download.
 
-The home page retains the existing shader portfolio layout and adds RTIOW as a fourth study. Its thumbnail is the original rendered image from the CLion project. The RTIOW page includes all original source files, helper scripts, CMake configuration and render images in `rtiow/source/`; the file explorer displays each file directly in the browser. A standalone CMake wrapper and build instructions accompany the project download. Generated binaries, build caches and temporary logs are excluded.
+The home page keeps the portfolio's dark palette and image cards, with a live SDF playground alongside the introduction. Drag to orbit, scroll to zoom, and adjust shape, roughness and lighting. Switch between shaded surfaces, normals and ray-marching step counts; pause, reset, go fullscreen or export a PNG. Arrow keys orbit the focused canvas, +/- zoom, and Space pauses. Motion preferences are respected, animation stops offscreen or while a project preview is open, and render resolution adapts to slower devices.
+
+Project filters and quick-look dialogs let visitors try the three original WebGL studies without leaving the collection. RTIOW keeps its original rendered image as both its thumbnail and quick preview. The RTIOW page includes all original source files, helper scripts, CMake configuration and render images in `rtiow/source/`; the file explorer displays each file directly in the browser. A standalone CMake wrapper and build instructions accompany the project download. Generated binaries, build caches and temporary logs are excluded.
 
 A static portfolio with three interactive WebGL studies and an offline C++ ray tracing project. Move or drag on the tunnel canvas to steer its camera. The site and project file explorer require no build step or external libraries. Building the downloadable C++ project requires a C++ compiler and CMake.
 
